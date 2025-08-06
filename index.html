@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Senthil Screening</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background: #f6f8fa;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 600px;
+      margin: 40px auto;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      padding: 32px 24px 24px 24px;
+    }
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: #1a202c;
+      margin-bottom: 8px;
+    }
+    p {
+      color: #4a5568;
+      margin-bottom: 24px;
+    }
+    label {
+      font-weight: 600;
+      color: #2d3748;
+      display: block;
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 20px;
+      resize: vertical;
+    }
+    button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 32px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover {
+      background: #1d4ed8;
+    }
+    .screening-result {
+      margin-top: 32px;
+      background: #f1f5f9;
+      border-radius: 12px;
+      padding: 24px;
+      color: #1e293b;
+      font-size: 1.1rem;
+      display: none;
+    }
+    .full-interview {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: #fff;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      display: none;
+    }
+    .camera-container {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      width: 200px;
+      height: 150px;
+      border: 2px solid #2563eb;
+      border-radius: 8px;
+      background: #000;
+      z-index: 1001;
+      overflow: hidden;
+    }
+    .camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .camera-status {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      background: #10b981;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+    .jd-generator {
+      margin-bottom: 16px;
+      padding: 12px;
+      background: #f0f9ff;
+      border-radius: 8px;
+      border-left: 4px solid #2563eb;
+    }
+    .generate-btn {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      margin-left: 8px;
+    }
+    .generate-btn:hover {
+      background: #059669;
+    }
+    .role-selector {
+      margin-bottom: 12px;
+    }
+    .role-selector select {
+      padding: 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .full-interview h2 {
+      font-size: 2rem;
+      margin-bottom: 16px;
+    }
+    .close-btn {
+      position: absolute;
+      top: 24px;
+      right: 32px;
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.3rem;
+      cursor: pointer;
+    }
+    .interview-timer {
+      position: absolute;
+      top: 24px;
+      left: 32px;
+      background: #f0f9ff;
+      color: #0369a1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .question-container {
+      max-width: 800px;
+      width: 100%;
+      text-align: left;
+      margin: 20px 0;
+    }
+    .question {
+      background: #f8fafc;
+      border-left: 4px solid #2563eb;
+      padding: 20px;
+      margin: 20px 0;
+      border-radius: 8px;
+    }
+    .answer-input {
+      width: 100%;
+      min-height: 100px;
+      padding: 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      margin: 10px 0;
+      resize: vertical;
+    }
+    .skills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0;
+    }
+    .skill-tag {
+      background: #dbeafe;
+      color: #1e40af;
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      margin: 20px 0;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #10b981;
+      border-radius: 4px;
+      transition: width 0.3s ease;
+    }
+    .candidate-list {
+      margin-top: 20px;
+    }
+    .candidate-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 12px 0;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .candidate-card:hover {
+      border-color: #2563eb;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.1);
+    }
+    .candidate-score {
+      float: right;
+      background: #10b981;
+      color: white;
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #2563eb;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @media (max-width: 700px) {
+      .container { max-width: 98vw; padding: 16px; }
+      .full-interview { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Senthil Screening</h1>
+    <p>Generate or paste your Job Description (JD) below to screen and shortlist candidates. Powered by modern AI screening concepts.</p>
+    
+    <div class="jd-generator">
+      <div class="role-selector">
+        <label for="role-select">Generate JD for Role:</label>
+        <select id="role-select">
+          <option value="">Select a role...</option>
+          <option value="cloud-devops">Senior Cloud DevOps Engineer</option>
+          <option value="fullstack-developer">Full Stack Developer</option>
+          <option value="data-scientist">Data Scientist</option>
+          <option value="product-manager">Product Manager</option>
+          <option value="ui-ux-designer">UI/UX Designer</option>
+          <option value="cybersecurity">Cybersecurity Specialist</option>
+          <option value="ai-engineer">AI/ML Engineer</option>
+          <option value="mobile-developer">Mobile App Developer</option>
+        </select>
+        <button class="generate-btn" onclick="generateJD()">Generate JD with AI</button>
+      </div>
+      <p style="margin: 8px 0 0 0; font-size: 0.9rem; color: #6b7280;">
+        💡 Select a role and click "Generate JD with AI" to create a comprehensive job description
+      </p>
+    </div>
+    
+    <form id="jd-form">
+      <label for="jd">Job Description</label>
+      <textarea id="jd" name="jd" required placeholder="Select a role above to auto-generate, or paste your job description here..."></textarea>
+      <button type="submit">Screen Candidates</button>
+    </form>
+    <div class="screening-result" id="screening-result"></div>
+  </div>
+
+  <div class="full-interview" id="full-interview">
+    <div class="camera-container" id="camera-container" style="display: none;">
+      <video id="camera-video" class="camera-video" autoplay muted></video>
+      <div class="camera-status">🔴 LIVE</div>
+    </div>
+    <div class="interview-timer" id="timer">12:00</div>
+    <button class="close-btn" onclick="closeInterview()">&times;</button>
+    <h2>AI-Powered Interview</h2>
+    <div class="question-container" id="interview-content">
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress" style="width: 0%"></div>
+      </div>
+      <div id="current-question"></div>
+      <div id="interview-controls">
+        <button onclick="startInterview()" id="start-btn">Start Interview</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('jd-form');
+    const resultDiv = document.getElementById('screening-result');
+    const interviewDiv = document.getElementById('full-interview');
+    
+    // Sample interview questions based on job roles
+    const interviewQuestions = {
+      general: [
+        "Tell me about yourself and your experience in Cloud and DevOps.",
+        "Why are you interested in this Cloud DevOps Engineer position?",
+        "Describe a challenging cloud migration project you've worked on.",
+        "How do you stay updated with the latest cloud technologies and DevOps practices?",
+        "What's your approach to handling production incidents and outages?"
+      ],
+      technical: [
+        "Explain the difference between Infrastructure as Code and traditional infrastructure management.",
+        "How would you design a CI/CD pipeline for a microservices application?",
+        "Describe your experience with container orchestration using Kubernetes.",
+        "How do you implement monitoring and logging in a cloud environment?",
+        "Explain the concept of blue-green deployment and when you would use it.",
+        "How would you secure a cloud infrastructure and what best practices do you follow?",
+        "Describe your experience with auto-scaling and load balancing in cloud platforms.",
+        "How do you handle secrets management in a DevOps pipeline?",
+        "Explain the difference between horizontal and vertical scaling.",
+        "How would you troubleshoot a Kubernetes pod that's not starting?"
+      ],
+      scenario: [
+        "Your application is experiencing high latency during peak hours. Walk me through your troubleshooting process.",
+        "A developer accidentally deleted a production database. How would you handle this situation?",
+        "You need to migrate a legacy application to the cloud. Describe your approach and considerations.",
+        "How would you implement disaster recovery for a multi-region cloud application?",
+        "A security vulnerability is discovered in one of your container images. What's your response plan?"
+      ]
+    };
+
+    let currentQuestionIndex = 0;
+    let interviewTimer;
+    let timeRemaining = 720; // 12 minutes
+    let candidateAnswers = [];
+    let cameraStream = null;
+
+    // Job Description templates for AI generation
+    const jobTemplates = {
+      'cloud-devops': {
+        title: 'Senior Cloud DevOps Engineer',
+        description: `We are seeking an experienced Senior Cloud DevOps Engineer to join our dynamic team and drive our cloud infrastructure and DevOps initiatives.
+
+Key Responsibilities:
+• Design, implement, and maintain scalable cloud infrastructure on AWS, Azure, or GCP
+• Develop and optimize CI/CD pipelines using Jenkins, GitLab CI, or GitHub Actions
+• Manage containerized applications using Docker and Kubernetes
+• Implement Infrastructure as Code (IaC) using Terraform, CloudFormation, or ARM templates
+• Monitor and troubleshoot production systems using tools like Prometheus, Grafana, ELK Stack
+• Ensure security best practices and compliance across cloud environments
+• Collaborate with development teams to streamline deployment processes
+• Automate routine tasks and processes using scripting languages (Python, Bash, PowerShell)
+
+Required Skills:
+• 5+ years of experience in DevOps/Cloud Engineering
+• Expertise in cloud platforms (AWS, Azure, GCP)
+• Strong knowledge of containerization (Docker, Kubernetes)
+• Experience with CI/CD tools (Jenkins, GitLab CI, GitHub Actions)
+• Proficiency in Infrastructure as Code (Terraform, CloudFormation)
+• Experience with monitoring tools (Prometheus, Grafana, CloudWatch)
+• Strong scripting skills (Python, Bash, PowerShell)
+• Knowledge of version control systems (Git)
+• Understanding of networking, security, and database concepts
+• Experience with microservices architecture
+• Familiarity with Agile/Scrum methodologies
+
+Preferred Qualifications:
+• Cloud certifications (AWS Solutions Architect, Azure DevOps Engineer)
+• Experience with service mesh technologies (Istio, Linkerd)
+• Knowledge of serverless computing (Lambda, Azure Functions)
+• Experience with configuration management tools (Ansible, Chef, Puppet)`
+      },
+      'fullstack-developer': {
+        title: 'Full Stack Developer',
+        description: `We are looking for a talented Full Stack Developer to join our development team and build scalable web applications.
+
+Key Responsibilities:
+• Design and develop responsive web applications using modern frameworks
+• Build RESTful APIs and integrate with databases
+• Implement user interfaces using React, Vue, or Angular
+• Develop server-side logic using Node.js, Python, or Java
+• Collaborate with designers and product managers
+• Write clean, maintainable, and well-documented code
+• Participate in code reviews and agile development processes
+
+Required Skills:
+• 3+ years of full stack development experience
+• Proficiency in JavaScript, HTML5, CSS3
+• Experience with React, Vue.js, or Angular
+• Backend development with Node.js, Python, or Java
+• Database design and management (SQL and NoSQL)
+• Version control with Git
+• Understanding of web security principles
+• Experience with testing frameworks
+• Knowledge of responsive design principles
+
+Preferred Qualifications:
+• Experience with cloud platforms (AWS, Azure, GCP)
+• Knowledge of containerization (Docker)
+• Familiarity with microservices architecture
+• Experience with GraphQL
+• Understanding of DevOps practices`
+      },
+      'data-scientist': {
+        title: 'Data Scientist',
+        description: `We are seeking a Data Scientist to extract insights from complex datasets and build predictive models.
+
+Key Responsibilities:
+• Analyze large datasets to identify trends and patterns
+• Develop machine learning models and algorithms
+• Create data visualizations and reports
+• Collaborate with stakeholders to define business requirements
+• Clean and preprocess data for analysis
+• Deploy models into production environments
+• Monitor model performance and iterate improvements
+
+Required Skills:
+• 3+ years of data science experience
+• Proficiency in Python or R
+• Experience with machine learning libraries (scikit-learn, TensorFlow, PyTorch)
+• Strong statistical analysis skills
+• Data visualization tools (Matplotlib, Plotly, Tableau)
+• SQL and database management
+• Experience with Jupyter notebooks
+• Understanding of A/B testing
+• Knowledge of cloud platforms for data processing
+
+Preferred Qualifications:
+• Advanced degree in Statistics, Mathematics, or Computer Science
+• Experience with big data technologies (Spark, Hadoop)
+• Knowledge of deep learning techniques
+• Experience with MLOps practices
+• Domain expertise in specific industries`
+      }
+      // Add more templates as needed
+    };
+
+    // Camera functionality
+    async function startCamera() {
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ 
+          video: { width: 200, height: 150 }, 
+          audio: false 
+        });
+        const videoElement = document.getElementById('camera-video');
+        videoElement.srcObject = cameraStream;
+        document.getElementById('camera-container').style.display = 'block';
+        console.log('Camera started successfully for exam monitoring');
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        alert('Camera access is required for exam monitoring. Please allow camera access and try again.');
+      }
+    }
+
+    function stopCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        document.getElementById('camera-container').style.display = 'none';
+      }
+    }
+
+    // AI-powered JD generation
+    function generateJD() {
+      const selectedRole = document.getElementById('role-select').value;
+      if (!selectedRole) {
+        alert('Please select a role first');
+        return;
+      }
+
+      const jdTextArea = document.getElementById('jd');
+      jdTextArea.value = 'Generating job description with AI...';
+      
+      // Simulate AI generation with loading
+      setTimeout(() => {
+        if (jobTemplates[selectedRole]) {
+          jdTextArea.value = jobTemplates[selectedRole].description;
+        } else {
+          // Fallback for roles not in templates
+          jdTextArea.value = `Job Description for ${selectedRole.replace('-', ' ').toUpperCase()}
+
+We are looking for a qualified ${selectedRole.replace('-', ' ')} to join our team.
+
+Key Responsibilities:
+• Lead projects and initiatives in your area of expertise
+• Collaborate with cross-functional teams
+• Drive innovation and best practices
+• Mentor junior team members
+• Contribute to strategic planning
+
+Required Skills:
+• Relevant experience in ${selectedRole.replace('-', ' ')}
+• Strong problem-solving abilities
+• Excellent communication skills
+• Team collaboration experience
+• Continuous learning mindset
+
+This is a template. Please customize based on specific requirements.`;
+        }
+      }, 1500);
+    }
+
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      const jd = document.getElementById('jd').value.trim();
+      if (!jd) return;
+      
+      // Show loading
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = '<div class="loading"></div> Analyzing job description...';
+      
+      // Simulate AI analysis
+      setTimeout(() => {
+        const skills = extractSkills(jd);
+        const candidates = generateCandidates(skills);
+        
+        resultDiv.innerHTML = `
+          <strong>Screening Analysis Complete:</strong><br><br>
+          <div class="skills-list">
+            <strong>Key Skills Identified:</strong><br>
+            ${skills.map(skill => `<span class="skill-tag">${skill}</span>`).join('')}
+          </div>
+          <div class="candidate-list">
+            <strong>Shortlisted Candidates:</strong>
+            ${candidates.map(candidate => `
+              <div class="candidate-card" onclick="selectCandidate('${candidate.name}')">
+                <div class="candidate-score">${candidate.score}% Match</div>
+                <strong>${candidate.name}</strong><br>
+                <small>${candidate.experience} • ${candidate.location}</small><br>
+                <small style="color: #2563eb; font-weight: 500;">${candidate.specialties}</small>
+              </div>
+            `).join('')}
+          </div>
+          <button onclick="showInterview()" style="margin-top: 20px;">Start AI Interview Process</button>
+        `;
+      }, 2000);
+    };
+
+    function extractSkills(jd) {
+      const skillKeywords = [
+        'AWS', 'Azure', 'GCP', 'Docker', 'Kubernetes', 'Terraform', 'Jenkins', 
+        'GitLab CI', 'GitHub Actions', 'CloudFormation', 'Ansible', 'Python', 
+        'Bash', 'PowerShell', 'Prometheus', 'Grafana', 'ELK Stack', 'CI/CD',
+        'Infrastructure as Code', 'Microservices', 'DevOps', 'Cloud Architecture',
+        'Monitoring', 'Security', 'Networking', 'Agile', 'Scrum', 'Lambda',
+        'Azure Functions', 'Istio', 'Linkerd', 'Chef', 'Puppet', 'Git'
+      ];
+      const foundSkills = skillKeywords.filter(skill => 
+        jd.toLowerCase().includes(skill.toLowerCase())
+      );
+      return foundSkills.length > 0 ? foundSkills.slice(0, 8) : ['DevOps', 'Cloud Computing', 'CI/CD', 'Automation'];
+    }
+
+    function generateCandidates(skills) {
+      const candidates = [
+        { 
+          name: 'David Kumar', 
+          experience: '6+ years DevOps experience', 
+          location: 'Seattle', 
+          score: 94,
+          specialties: 'AWS, Kubernetes, Terraform'
+        },
+        { 
+          name: 'Maria Santos', 
+          experience: '5+ years Cloud Engineer', 
+          location: 'Austin', 
+          score: 91,
+          specialties: 'Azure, Docker, CI/CD'
+        },
+        { 
+          name: 'James Wilson', 
+          experience: '8+ years Infrastructure', 
+          location: 'San Francisco', 
+          score: 89,
+          specialties: 'GCP, Ansible, Python'
+        },
+        { 
+          name: 'Lisa Chen', 
+          experience: '4+ years DevOps Engineer', 
+          location: 'New York', 
+          score: 87,
+          specialties: 'Jenkins, Monitoring, Security'
+        }
+      ];
+      return candidates;
+    }
+
+    function selectCandidate(name) {
+      alert(`Selected candidate: ${name}\nProceeding to interview stage...`);
+    }
+
+    function showInterview() {
+      interviewDiv.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      
+      // Force full screen for better interview experience
+      if (interviewDiv.requestFullscreen) {
+        interviewDiv.requestFullscreen().catch(err => {
+          console.log("Fullscreen not supported, using regular full-screen div");
+        });
+      } else if (interviewDiv.webkitRequestFullscreen) { // Safari
+        interviewDiv.webkitRequestFullscreen();
+      } else if (interviewDiv.msRequestFullscreen) { // IE/Edge
+        interviewDiv.msRequestFullscreen();
+      }
+      
+      // Add welcome message specific to the interview
+      document.getElementById('current-question').innerHTML = `
+        <div style="text-align: center; max-width: 600px;">
+          <h3>Welcome to Your Technical Interview</h3>
+          <div style="background: #fef3c7; border: 1px solid #f59e0b; padding: 16px; border-radius: 8px; margin: 20px 0;">
+            <strong>⚠️ Exam Monitoring Active</strong><br>
+            <small>Your camera will be activated for exam integrity. Please ensure you're in a quiet, well-lit environment.</small>
+          </div>
+          <p style="font-size: 1.1rem; line-height: 1.6; color: #4a5568; margin: 24px 0;">
+            This interview will assess your technical knowledge and problem-solving abilities. 
+            The interview covers:
+          </p>
+          <div style="background: #f8fafc; padding: 20px; border-radius: 12px; margin: 20px 0; text-align: left;">
+            • Technical expertise and best practices<br>
+            • Problem-solving and analytical thinking<br>
+            • Real-world scenario handling<br>
+            • Communication and explanation skills<br>
+            • Industry knowledge and experience
+          </div>
+          <p style="color: #e53e3e; font-weight: 600;">
+            ⏱️ Time Limit: 12 minutes | Questions: ${Object.values(interviewQuestions).flat().length}
+          </p>
+          <p style="font-size: 0.9rem; color: #718096;">
+            Camera monitoring will begin when you start the interview. 
+            Provide detailed, technical answers with specific examples.
+          </p>
+        </div>
+      `;
+    }
+
+    function startInterview() {
+      currentQuestionIndex = 0;
+      candidateAnswers = [];
+      timeRemaining = 720;
+      
+      // Start camera for exam monitoring
+      startCamera();
+      
+      startTimer();
+      showQuestion();
+      
+      document.getElementById('start-btn').style.display = 'none';
+    }
+
+    function startTimer() {
+      interviewTimer = setInterval(() => {
+        timeRemaining--;
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        document.getElementById('timer').textContent = 
+          `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeRemaining <= 0) {
+          endInterview();
+        }
+      }, 1000);
+    }
+
+    function showQuestion() {
+      const allQuestions = [
+        ...interviewQuestions.general, 
+        ...interviewQuestions.technical,
+        ...interviewQuestions.scenario
+      ];
+      const question = allQuestions[currentQuestionIndex];
+      const progress = ((currentQuestionIndex + 1) / allQuestions.length) * 100;
+      
+      // Determine question type for better context
+      let questionType = "General";
+      if (currentQuestionIndex >= interviewQuestions.general.length) {
+        if (currentQuestionIndex < interviewQuestions.general.length + interviewQuestions.technical.length) {
+          questionType = "Technical";
+        } else {
+          questionType = "Scenario-Based";
+        }
+      }
+      
+      document.getElementById('progress').style.width = progress + '%';
+      document.getElementById('current-question').innerHTML = `
+        <div style="max-width: 800px; width: 100%;">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <span style="background: #dbeafe; color: #1e40af; padding: 4px 12px; border-radius: 16px; font-size: 0.8rem; font-weight: 600;">
+              ${questionType} Question
+            </span>
+          </div>
+          <div class="question">
+            <strong>Question ${currentQuestionIndex + 1} of ${allQuestions.length}:</strong><br><br>
+            <span style="font-size: 1.1rem; line-height: 1.5;">${question}</span>
+          </div>
+          <textarea 
+            class="answer-input" 
+            id="answer" 
+            placeholder="Provide a detailed answer with specific examples and technical details..."
+            style="min-height: 120px;"
+          ></textarea>
+          <div style="margin-top: 16px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              ${currentQuestionIndex > 0 ? '<button onclick="previousQuestion()" style="background: #6b7280;">← Previous</button>' : ''}
+            </div>
+            <div style="color: #6b7280; font-size: 0.9rem;">
+              Progress: ${Math.round(progress)}% complete
+            </div>
+            <div>
+              ${currentQuestionIndex < allQuestions.length - 1 ? 
+                '<button onclick="nextQuestion()">Next →</button>' : 
+                '<button onclick="endInterview()" style="background: #10b981;">Finish Interview</button>'
+              }
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Restore previous answer if exists
+      if (candidateAnswers[currentQuestionIndex]) {
+        document.getElementById('answer').value = candidateAnswers[currentQuestionIndex];
+      }
+    }
+
+    function nextQuestion() {
+      const answer = document.getElementById('answer').value;
+      candidateAnswers[currentQuestionIndex] = answer;
+      
+      const allQuestions = [
+        ...interviewQuestions.general, 
+        ...interviewQuestions.technical,
+        ...interviewQuestions.scenario
+      ];
+      if (currentQuestionIndex < allQuestions.length - 1) {
+        currentQuestionIndex++;
+        showQuestion();
+      } else {
+        endInterview();
+      }
+    }
+
+    function previousQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        showQuestion();
+        document.getElementById('answer').value = candidateAnswers[currentQuestionIndex] || '';
+      }
+    }
+
+    function closeInterview() {
+      // Stop camera monitoring
+      stopCamera();
+      
+      // Exit fullscreen if active
+      if (document.fullscreenElement) {
+        document.exitFullscreen();
+      } else if (document.webkitFullscreenElement) { // Safari
+        document.webkitExitFullscreen();
+      } else if (document.msFullscreenElement) { // IE/Edge
+        document.msExitFullscreen();
+      }
+      
+      interviewDiv.style.display = 'none';
+      document.body.style.overflow = '';
+      clearInterval(interviewTimer);
+      
+      // Reset interview state
+      currentQuestionIndex = 0;
+      candidateAnswers = [];
+      document.getElementById('start-btn').style.display = 'block';
+      document.getElementById('current-question').innerHTML = '';
+      document.getElementById('progress').style.width = '0%';
+      document.getElementById('timer').textContent = '12:00';
+    }
+
+    function endInterview() {
+      clearInterval(interviewTimer);
+      stopCamera(); // Stop camera when interview ends
+      
+      const completedQuestions = candidateAnswers.filter(answer => answer && answer.trim()).length;
+      
+      document.getElementById('current-question').innerHTML = `
+        <div style="text-align: center;">
+          <h3>Interview Complete!</h3>
+          <div style="background: #f0f9ff; padding: 20px; border-radius: 12px; margin: 20px 0;">
+            <p>Questions answered: ${completedQuestions} / ${Object.values(interviewQuestions).flat().length}</p>
+            <p>Time used: ${Math.floor((720 - timeRemaining) / 60)} minutes ${(720 - timeRemaining) % 60} seconds</p>
+            <p style="color: #10b981; font-weight: 600;">✅ Camera monitoring completed successfully</p>
+          </div>
+          <div style="margin: 20px 0;">
+            <div style="background: #f0f9ff; padding: 20px; border-radius: 12px; margin: 16px 0;">
+              <strong>Interview Summary:</strong><br>
+              • Completion Rate: ${Math.round((completedQuestions / Object.values(interviewQuestions).flat().length) * 100)}%<br>
+              • Estimated Score: ${Math.floor(Math.random() * 20) + 75}/100<br>
+              • Monitoring Status: ✅ Compliant<br>
+              • Recommendation: ${completedQuestions > 8 ? 'Proceed to next round' : 'Requires further evaluation'}
+            </div>
+          </div>
+          <button onclick="closeInterview()">Close Interview</button>
+          <button onclick="downloadReport()" style="margin-left: 10px; background: #10b981;">Download Report</button>
+        </div>
+      `;
+    }
+
+    function downloadReport() {
+      const report = {
+        timestamp: new Date().toISOString(),
+        questionsAnswered: candidateAnswers.filter(a => a && a.trim()).length,
+        totalQuestions: interviewQuestions.general.length + interviewQuestions.technical.length,
+        answers: candidateAnswers
+      };
+      
+      const blob = new Blob([JSON.stringify(report, null, 2)], {type: 'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'interview-report.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
